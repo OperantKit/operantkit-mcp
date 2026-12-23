@@ -13,19 +13,11 @@ Claude Code では、[claude-plugin](https://github.com/OperantKit/claude-plugin
 ## インストール
 
 
-Python 3.11 以上が必要です。OperantKit の各パッケージはまだ PyPI に登録されていないので、GitHub から一緒に入れます。必要な外部ライブラリ 4 つ (`mcp`・NumPy・SciPy・Matplotlib) は PyPI から入ります:
+Python 3.11 以上が必要です。operantkit-mcp と、それが使う方法セクションの道具 2 つはまだ PyPI に登録されていないので、3 つを一緒に GitHub から入れます。ほかの OperantKit のパッケージと、必要な外部ライブラリ 4 つ (`mcp`・NumPy・SciPy・Matplotlib) は PyPI から入ります:
 
 ```bash
-# PyPI に公開されるまでは、OperantKit の依存と一緒に GitHub から入れる。
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py \
-            git+https://github.com/OperantKit/contingency-dsl2procedure \
+pip install git+https://github.com/OperantKit/contingency-dsl2procedure \
             git+https://github.com/OperantKit/contingency-procedure2dsl \
-            git+https://github.com/OperantKit/experiment-core \
-            git+https://github.com/OperantKit/session-runner \
-            git+https://github.com/OperantKit/session-recorder \
-            git+https://github.com/OperantKit/experiment-io \
-            git+https://github.com/OperantKit/session-analyzer \
             git+https://github.com/OperantKit/operantkit-mcp
 ```
 
@@ -84,8 +76,7 @@ Claude Code の起動時に有効になっていない仮想環境に入れた�
 このリポジトリを clone し、上のインストールを済ませた後で:
 
 ```bash
-pip install --no-deps -e .
-pip install pytest pytest-cov
+pip install -e ".[test]"
 pytest
 ```
 

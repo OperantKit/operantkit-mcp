@@ -13,19 +13,11 @@ For Claude Code, [claude-plugin](https://github.com/OperantKit/claude-plugin) in
 ## Installation
 
 
-Python 3.11 or newer. The OperantKit packages are not on PyPI yet, so install them from GitHub together; the four third-party libraries they need (`mcp`, NumPy, SciPy, Matplotlib) come from PyPI:
+Python 3.11 or newer. operantkit-mcp and the two Method-section tools it uses are not on PyPI yet, so install the three from GitHub together; the other OperantKit packages and the four third-party libraries they need (`mcp`, NumPy, SciPy, Matplotlib) come from PyPI:
 
 ```bash
-# Until the PyPI release, install from GitHub together with its OperantKit dependencies.
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py \
-            git+https://github.com/OperantKit/contingency-dsl2procedure \
+pip install git+https://github.com/OperantKit/contingency-dsl2procedure \
             git+https://github.com/OperantKit/contingency-procedure2dsl \
-            git+https://github.com/OperantKit/experiment-core \
-            git+https://github.com/OperantKit/session-runner \
-            git+https://github.com/OperantKit/session-recorder \
-            git+https://github.com/OperantKit/experiment-io \
-            git+https://github.com/OperantKit/session-analyzer \
             git+https://github.com/OperantKit/operantkit-mcp
 ```
 
@@ -84,8 +76,7 @@ The sensitivity near 0 is expected: the simulated subject responds at the same c
 From a clone of this repository, after the installation above:
 
 ```bash
-pip install --no-deps -e .
-pip install pytest pytest-cov
+pip install -e ".[test]"
 pytest
 ```
 
