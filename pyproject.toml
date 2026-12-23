@@ -28,15 +28,15 @@ classifiers = [
 ]
 dependencies = [
     "mcp>=2,<3",
-    "contingency-dsl-py>=0.1.1,<0.2",
-    "contingency-py>=0.1.1,<0.2",
+    "operantkit-contingency-dsl-py>=0.1.1,<0.2",
+    "operantkit-contingency-py>=0.1.1,<0.2",
     "contingency-dsl2procedure>=0.1.1,<0.2",
     "contingency-procedure2dsl>=0.1.1,<0.2",
-    "experiment-core>=0.2,<0.3",
-    "session-runner>=0.1.1,<0.2",
-    "session-recorder>=0.2,<0.3",
-    "experiment-io>=0.1.1,<0.2",
-    "session-analyzer>=0.1.1,<0.2",
+    "operantkit-experiment-core>=0.2,<0.3",
+    "operantkit-session-runner>=0.1.1,<0.2",
+    "operantkit-session-recorder>=0.2,<0.3",
+    "operantkit-experiment-io>=0.1.1,<0.2",
+    "operantkit-session-analyzer>=0.1.1,<0.2",
 ]
 
 [project.optional-dependencies]
