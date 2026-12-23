@@ -1,6 +1,6 @@
 # operantkit-mcp
 
-:jp: [日本語版 README](README.ja.md)
+:jp: [日本語版 README](https://github.com/OperantKit/operantkit-mcp/blob/main/README.ja.md)
 
 operantkit-mcp lets an AI assistant (Claude Code, or any client that speaks the Model Context Protocol, MCP) use [OperantKit](https://github.com/OperantKit) when you ask it about a reinforcement schedule. Install it once and register it with your assistant; the assistant can then check a schedule written in [contingency-dsl](https://github.com/OperantKit/contingency-dsl), simulate it, turn it into a Method-section paragraph and back, and summarize or analyze an OKL (OperantKit Log) session log.
 
@@ -13,15 +13,13 @@ For Claude Code, [claude-plugin](https://github.com/OperantKit/claude-plugin) in
 ## Installation
 
 
-Python 3.11 or newer. operantkit-mcp and the two Method-section tools it uses are not on PyPI yet, so install the three from GitHub together; the other OperantKit packages and the four third-party libraries they need (`mcp`, NumPy, SciPy, Matplotlib) come from PyPI:
+Python 3.11 or newer. Install from PyPI:
 
 ```bash
-pip install git+https://github.com/OperantKit/contingency-dsl2procedure \
-            git+https://github.com/OperantKit/contingency-procedure2dsl \
-            git+https://github.com/OperantKit/operantkit-mcp
+pip install operantkit-mcp
 ```
 
-This puts the `operantkit-mcp` command in your environment. pip resolves the dependencies between them, and `pip check` reports nothing.
+This puts the `operantkit-mcp` command in your environment, together with the OperantKit packages it uses and the four third-party libraries they need (`mcp`, NumPy, SciPy, Matplotlib).
 
 ## Register it with your assistant
 
@@ -88,4 +86,4 @@ Herrnstein, R. J. (1961). Relative and absolute strength of response as a functi
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/OperantKit/operantkit-mcp/blob/main/LICENSE).

@@ -1,6 +1,6 @@
 # operantkit-mcp
 
-:gb: [English README](README.md)
+:gb: [English README](https://github.com/OperantKit/operantkit-mcp/blob/main/README.md)
 
 operantkit-mcp は、強化スケジュールについて AI アシスタント (Claude Code、または Model Context Protocol (MCP) に対応した任意のクライアント) に尋ねたとき、アシスタントが [OperantKit](https://github.com/OperantKit) を使えるようにするサーバです。一度インストールしてアシスタントに登録すると、アシスタントは [contingency-dsl](https://github.com/OperantKit/contingency-dsl) で書いたスケジュールを検査し、シミュレーションし、方法セクション (Method 節) の段落との間で相互に変換し、OKL (OperantKit Log) 形式のセッションログを要約・分析できるようになります。
 
@@ -13,15 +13,13 @@ Claude Code では、[claude-plugin](https://github.com/OperantKit/claude-plugin
 ## インストール
 
 
-Python 3.11 以上が必要です。operantkit-mcp と、それが使う方法セクションの道具 2 つはまだ PyPI に登録されていないので、3 つを一緒に GitHub から入れます。ほかの OperantKit のパッケージと、必要な外部ライブラリ 4 つ (`mcp`・NumPy・SciPy・Matplotlib) は PyPI から入ります:
+Python 3.11 以上が必要です。PyPI から入れます:
 
 ```bash
-pip install git+https://github.com/OperantKit/contingency-dsl2procedure \
-            git+https://github.com/OperantKit/contingency-procedure2dsl \
-            git+https://github.com/OperantKit/operantkit-mcp
+pip install operantkit-mcp
 ```
 
-これで環境に `operantkit-mcp` コマンドが入ります。依存は pip が解決するので、`pip check` は何も報告しません。
+これで環境に `operantkit-mcp` コマンドが入ります。使っている OperantKit のパッケージと、必要な外部ライブラリ 4 つ (`mcp`・NumPy・SciPy・Matplotlib) も一緒に入ります。
 
 ## アシスタントへの登録
 
@@ -88,4 +86,4 @@ Herrnstein, R. J. (1961). Relative and absolute strength of response as a functi
 
 ## ライセンス
 
-MIT。[LICENSE](LICENSE) を参照してください。
+MIT。[LICENSE](https://github.com/OperantKit/operantkit-mcp/blob/main/LICENSE) を参照してください。
