@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from mcp.server import MCPServer
 
-from . import dsl_tools, okl_tools
+from . import discounting_tools, dsl_tools, okl_tools
 from .simulate import SimulationResult
 from .simulate import simulate as _simulate
 
@@ -13,7 +13,8 @@ INSTRUCTIONS = (
     "Write the schedule as one DSL expression (e.g. 'FR 5', 'Conc(VI30s, VI60s, COD=2s)') "
     "and call check_dsl first; use its canonical form afterwards. "
     "simulate with output_path writes an OKL v1 log; read it with summarize_okl "
-    "and analyze_okl."
+    "and analyze_okl. "
+    "fit_probability_discounting reads a CSV of indifference points."
 )
 
 mcp = MCPServer(name="operantkit", instructions=INSTRUCTIONS)
@@ -105,6 +106,21 @@ def analyze_okl(
     written there as PNG.
     """
     return okl_tools.analyze_okl(path, analyses=analyses, png_path=png_path)
+
+
+@mcp.tool()
+def fit_probability_discounting(
+    path: str, amount: float
+) -> discounting_tools.ProbabilityDiscountingFit:
+    """Fit hyperbolic probability discounting to indifference points in a CSV.
+
+    path: CSV with the columns probability (a proportion strictly between 0
+    and 1, not a percentage) and value (the indifference point). amount: the
+    probabilistic amount V. The model is v = V / (1 + h * theta), where theta
+    = (1 / p) - 1 is the odds against (Rachlin, Raineri, & Cross, 1991,
+    Equation 5). h = 1 values outcomes at their expected value; h > 1 below it.
+    """
+    return discounting_tools.fit_probability_discounting(path, amount)
 
 
 def main() -> None:

@@ -57,6 +57,7 @@ The sensitivity near 0 is expected: the simulated subject responds at the same c
 | `method_to_dsl` | `text` (Method-section prose) | `dsl`, `schedules` (with `confidence` and `source_text`), `params`, `unrecognized_fragments` |
 | `summarize_okl` | `path` (OKL log) | `session_name`, `dsl` (from the header), `clock_type`, `session_seconds`, `counts` per event type, `operanda` (responses and reinforcers per operandum), `phase_markers` |
 | `analyze_okl` | `path`, `analyses` (any of `prps` / `irt` / `bouts` / `matching`; default all), `png_path` | `prps` and `prp_values`, `irt`, `bouts`, `matching`, `png_path` (cumulative record), `notes` |
+| `fit_probability_discounting` | `path` (CSV with the columns `probability` and `value`; probabilities as proportions between 0 and 1), `amount` | `h`, `r_squared`, `n` of the probability-discounting hyperbola of Rachlin, Raineri, and Cross (1991) |
 
 `jeab` follows the Method-section style of the *Journal of the Experimental Analysis of Behavior* (JEAB); `jaba` writes Japanese in the style of the Japanese Association for Behavior Analysis (J-ABA). `prps` are post-reinforcement pauses, `irt` inter-response times, and `bouts` a two-component bout analysis of the inter-response times.
 
@@ -83,6 +84,8 @@ pytest
 Fleshler, M., & Hoffman, H. S. (1962). A progression for generating variable-interval schedules. *Journal of the Experimental Analysis of Behavior*, *5*(4), 529–530. https://doi.org/10.1901/jeab.1962.5-529
 
 Herrnstein, R. J. (1961). Relative and absolute strength of response as a function of frequency of reinforcement. *Journal of the Experimental Analysis of Behavior*, *4*(3), 267–272. https://doi.org/10.1901/jeab.1961.4-267
+
+Rachlin, H., Raineri, A., & Cross, D. (1991). Subjective probability and delay. *Journal of the Experimental Analysis of Behavior*, *55*(2), 233–244. https://doi.org/10.1901/jeab.1991.55-233
 
 ## License
 

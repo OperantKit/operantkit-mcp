@@ -57,6 +57,7 @@ Claude Code の起動時に有効になっていない仮想環境に入れた�
 | `method_to_dsl` | `text` (方法セクションの文章) | `dsl`、`schedules` (`confidence` と `source_text` 付き)、`params`、`unrecognized_fragments` |
 | `summarize_okl` | `path` (OKL ログ) | `session_name`、`dsl` (ヘッダから)、`clock_type`、`session_seconds`、イベント種ごとの `counts`、`operanda` (オペランダムごとの反応数と強化子数)、`phase_markers` |
 | `analyze_okl` | `path`、`analyses` (`prps` / `irt` / `bouts` / `matching` の任意の組み合わせ。既定はすべて)、`png_path` | `prps` と `prp_values`、`irt`、`bouts`、`matching`、`png_path` (累積記録)、`notes` |
+| `fit_probability_discounting` | `path` (`probability` と `value` の列を持つ CSV。確率は 0 と 1 の間の割合)、`amount` | Rachlin・Raineri・Cross (1991) の確率割引の双曲線の `h`・`r_squared`・`n` |
 
 `jeab` は *Journal of the Experimental Analysis of Behavior*(JEAB) の方法セクションの書式に、`jaba` は日本行動分析学会 (J-ABA) の書式の日本語に従います。`prps` は強化後休止 (PRP)、`irt` は反応間時間 (IRT)、`bouts` は反応間時間の 2 成分による反応バウト分析です。
 
@@ -83,6 +84,8 @@ pytest
 Fleshler, M., & Hoffman, H. S. (1962). A progression for generating variable-interval schedules. *Journal of the Experimental Analysis of Behavior*, *5*(4), 529–530. https://doi.org/10.1901/jeab.1962.5-529
 
 Herrnstein, R. J. (1961). Relative and absolute strength of response as a function of frequency of reinforcement. *Journal of the Experimental Analysis of Behavior*, *4*(3), 267–272. https://doi.org/10.1901/jeab.1961.4-267
+
+Rachlin, H., Raineri, A., & Cross, D. (1991). Subjective probability and delay. *Journal of the Experimental Analysis of Behavior*, *55*(2), 233–244. https://doi.org/10.1901/jeab.1991.55-233
 
 ## ライセンス
 

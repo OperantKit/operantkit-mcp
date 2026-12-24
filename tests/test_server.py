@@ -17,6 +17,7 @@ TOOLS = {
     "method_to_dsl",
     "summarize_okl",
     "analyze_okl",
+    "fit_probability_discounting",
 }
 FI_OKL = str(Path(__file__).parent / "fixtures" / "fi30s.okl.txt")
 
@@ -106,3 +107,23 @@ def test_okl_tools_over_stdio(tmp_path):
     assert analysis.structured_content["bouts"] is None
     assert png.is_file()
     assert bad.is_error
+
+
+@pytest.mark.integration
+def test_probability_discounting_over_stdio(tmp_path):
+    good, bad = tmp_path / "p.csv", tmp_path / "bad.csv"
+    good.write_text("probability,value\n0.9,90\n0.5,50\n0.1,10\n")
+    bad.write_text("probability,value\n90,90\n50,50\n")
+
+    async def go(session):
+        return (
+            await session.call_tool("fit_probability_discounting", {"path": str(good), "amount": 100}),
+            await session.call_tool("fit_probability_discounting", {"path": str(bad), "amount": 100}),
+        )
+
+    fit, error = anyio.run(_with_session, go)
+    assert not fit.is_error
+    # Values equal to the expected value p * V: h = 1.
+    assert fit.structured_content["h"] == pytest.approx(1.0, abs=1e-6)
+    assert error.is_error
+    assert "line 2: probability '90'" in error.content[0].text
