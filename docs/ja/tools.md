@@ -10,11 +10,13 @@
 | `simulate` | `source`、`exit_reinforcers` / `exit_time` (秒) のどちらか一方、`virtual_rate_hz` (1.0)、`seed` (0)、`reinforcer_duration` (0.5)、`output_path`、`overwrite` (false) | `session_seconds`、イベント種ごとの `counts`、`responses_per_operandum`、`reinforcers_per_operandum`、毎分の反応率と強化率、`okl_path`。`output_path` のファイルに既に中身があるときは実行せず、`ok` が false で `error` (`type`・`message`) を返す。置き換えるときは `overwrite=true` |
 | `dsl_to_method` | `source`、`style` (`jeab` 英語 / `jaba` 日本語) | `subjects`、`apparatus`、`procedure`、`references`、`markdown` |
 | `method_to_dsl` | `text` (方法セクションの文章) | `dsl`、`schedules` (`confidence` と `source_text` 付き)、`params`、`unrecognized_fragments` |
-| `summarize_okl` | `path` (OKL ログ) | `session_name`、`dsl` (ヘッダから)、`clock_type`、`session_seconds`、イベント種ごとの `counts`、`operanda` (オペランダムごとの反応数と強化子数)、`phase_markers` |
-| `analyze_okl` | `path`、`analyses` (`prps` / `irt` / `bouts` / `matching` の任意の組み合わせ。既定はすべて)、`png_path` | `prps` と `prp_values`、`irt`、`bouts`、`matching`、`png_path` (累積記録)、`notes` |
+| `summarize_okl` | `path` (OKL ログ) | `session_name`、`dsl` (ヘッダから)、`clock_type`。スケジュールが効いている時間についての `session_seconds`、イベント種ごとの `counts`、`operanda` (オペランダムごとの反応数と強化子数)。`log_seconds` (ログ全体の長さ)。`phases` (フェイズごとの `seconds`・`responses`・`reinforcers`・`ended_by`・`has_schedule`)、`phase_markers`、`notes` |
+| `analyze_okl` | `path`、`analyses` (`prps` / `irt` / `bouts` / `matching` の任意の組み合わせ。既定はすべて)、`png_path`、`phase` (フェイズのラベル)、`whole_log` (false) | `prps` と `prp_values`、`irt`、`bouts`、`matching`、`png_path` (累積記録)、`notes` |
 | `fit_probability_discounting` | `path` (`probability` と `value` の列を持つ CSV。確率は 0 と 1 の間の割合)、`amount` | Rachlin・Raineri・Cross (1991) の確率割引の双曲線の `h`・`r_squared`・`n` |
 
 `jeab` は *Journal of the Experimental Analysis of Behavior*(JEAB) の方法セクションの書式に、`jaba` は日本行動分析学会 (J-ABA) の書式の日本語に従います。`prps` は強化後休止 (PRP)、`irt` は反応間時間 (IRT)、`bouts` は反応間時間の 2 成分による反応バウト分析です。
+
+**数える範囲。** ログには、セッションの前の馴化や、セッションの後の期間も入ることがあります。`summarize_okl` と `analyze_okl` が既定で数えるのは、スケジュールが効いている時間だけです。`RUNNING` への `state_change` から、`FINISHED` か `IDLE` への `state_change` までです。累積記録の 0 秒もその始まりです。除いた反応の数は `notes` に入ります。`analyze_okl` に `phase="habituation"` を渡すと、スケジュールが効いているかどうかによらずそのフェイズだけを、`whole_log=true` を渡すとログ全体を分析します。1 つのログに複数のセッションがあるときは、反応間時間と強化後休止をセッションごとに測ってまとめ、累積記録はセッションの端と端をつないで描きます。`state_change` の行が無いログは、スケジュールがいつ効いていたかを示さないので、全体を数えます。
 
 ## 呼び出しと結果
 
@@ -37,7 +39,7 @@
 - **10 ミリ秒の刻みが効くところ。** 反応は刻みに丸めず被験体自身の時刻で記録するので、刻みの大きさで反応数と強化数は変わりません。試験では、FR 10・FI 30 秒・DRL 2 秒・DRO 5 秒・FT 30 秒・VI 30 秒・並立 VI 30 秒 VI 60 秒が、同じ seed なら刻み 0.01 秒から 1 秒まで同じ回数になります (10 分のセッション)。時間だけで決まる事象 (固定時間・変動時間・DRO・制限時間) は、期限を過ぎた最初の刻みで検出されるので、その間隔は 1 刻み (10 ミリ秒) まで遅れて終わることがあります。`exit_time` を指定したセッションはちょうど `exit_time` で終わり、そのとき提示中の強化子は打ち切られます。
 - **VI・VR・VT の値**は Fleshler と Hoffman (1962) の数列に従います。値を固定するには式に `@algorithm("fleshler-hoffman", seed=1)` を書きます (seed は任意の整数)。生成法の名前が先頭で、省略できません。`simulate` 自身の `seed` が固定するのは反応源だけです。
 - **`method_to_dsl` は規則ベースです。** 言語モデルは呼びません。`unrecognized_fragments` を読み、取りこぼした部分を補ってください。
-- **`analyze_okl` のマッチングは 1 条件です。** オペランダム 0 と 1 の反応が必要で、log *b* を 0 に固定します。偏好 (バイアス) をきちんと推定するには、複数の条件を [session-analyzer](https://github.com/OperantKit/session-analyzer) で当てはめてください。反応間時間はオペランダムをまとめて扱います。計算できない分析は `null` を返し、理由を `notes` に入れます。
+- **`analyze_okl` のマッチングは 1 条件です。** オペランダム 0 と 1 の反応が必要で、log *b* を 0 に固定します。偏好 (バイアス) をきちんと推定するには、複数の条件を [session-analyzer](https://github.com/OperantKit/session-analyzer) で当てはめてください。反応間時間はオペランダムをまとめて扱います。計算できない分析は `null` を返し、理由を `notes` に入れます。描く反応が無いときの `png_path` も同じです。
 - **パスはサーバ側のマシン上のものです。** 相対パスの `output_path`・`path`・`png_path` はサーバの作業ディレクトリを基準に解決され、返るパスは絶対パスです。
 
 ## 参考文献

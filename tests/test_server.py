@@ -98,15 +98,21 @@ def test_okl_tools_over_stdio(tmp_path):
                 {"path": FI_OKL, "analyses": ["prps", "irt"], "png_path": str(png)},
             ),
             await session.call_tool("analyze_okl", {"path": FI_OKL, "analyses": ["magic"]}),
+            await session.call_tool(
+                "analyze_okl", {"path": FI_OKL, "analyses": ["irt"], "whole_log": True}
+            ),
+            await session.call_tool("analyze_okl", {"path": FI_OKL, "phase": "nope"}),
         )
 
-    summary, analysis, bad = anyio.run(_with_session, go)
+    summary, analysis, bad, whole, no_phase = anyio.run(_with_session, go)
     assert summary.structured_content["counts"]["response"] == 132
     assert analysis.structured_content["prps"]["n"] == 4
     assert analysis.structured_content["irt"]["n"] == 131
     assert analysis.structured_content["bouts"] is None
     assert png.is_file()
     assert bad.is_error
+    assert whole.structured_content["irt"]["n"] == 131
+    assert no_phase.is_error
 
 
 @pytest.mark.integration

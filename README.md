@@ -66,6 +66,7 @@ Inside are [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py
 ## Good to know
 
 - The simulated subject responds at a constant rate and does not learn. The simulation shows what the schedule delivers, not how an animal would behave.
+- Logs are counted only while a schedule was in effect, so habituation does not mix in. Ask for a phase or the whole log to see the rest.
 - VI, VR, and VT values change from run to run. To fix them, ask for a seed, which adds `@algorithm("fleshler-hoffman", seed=1)` to the schedule.
 - `method_to_dsl` works by rules and can miss parts of a text. It returns the parts it could not read.
 - What your assistant sends to its own provider is up to the assistant.

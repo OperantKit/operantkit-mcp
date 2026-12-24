@@ -87,9 +87,13 @@ def method_to_dsl(text: str) -> dsl_tools.MethodToDslResult:
 def summarize_okl(path: str) -> okl_tools.OklSummary:
     """Summarize an OKL v1 session log (the file simulate writes with output_path).
 
-    Returns the session name, the DSL from the header, clock type, session
-    length in seconds, counts per event type, responses and reinforcers per
-    operandum, and phase markers.
+    Returns the session name, the DSL from the header, and the clock type.
+    session_seconds, counts per event type, and responses and reinforcers per
+    operandum cover only the time a schedule was in effect, so habituation and
+    post-session responses are not in them; log_seconds is the length of the
+    whole log. phases gives the length, responses, reinforcers and ended_by of
+    each phase. notes says how many responses were left out. A log without
+    state_change lines is counted whole.
     """
     return okl_tools.summarize_okl(path)
 
@@ -99,6 +103,8 @@ def analyze_okl(
     path: str,
     analyses: list[okl_tools.Analysis] | None = None,
     png_path: str | None = None,
+    phase: str | None = None,
+    whole_log: bool = False,
 ) -> okl_tools.OklAnalysis:
     """Analyze an OKL v1 session log.
 
@@ -108,8 +114,14 @@ def analyze_okl(
     and 1); default all. Analyses that cannot be computed are null and
     explained in notes. When png_path is given, the cumulative record is
     written there as PNG.
+
+    Only the time a schedule was in effect is analyzed and drawn. To analyze
+    one phase instead (e.g. "habituation"), give its label from summarize_okl
+    as phase; to analyze everything in the log, set whole_log=true.
     """
-    return okl_tools.analyze_okl(path, analyses=analyses, png_path=png_path)
+    return okl_tools.analyze_okl(
+        path, analyses=analyses, png_path=png_path, phase=phase, whole_log=whole_log
+    )
 
 
 @mcp.tool()
