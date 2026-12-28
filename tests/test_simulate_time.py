@@ -69,6 +69,30 @@ class TestTickSizeDoesNotRoundResponses:
         assert len({tuple(v) for v in responses.values()}) == 1, responses
         assert len({tuple(v) for v in reinforcers.values()}) == 1, reinforcers
 
+    @pytest.mark.parametrize(
+        "source", ("DRL 2 s", "DRO 5 s", "Conc(VI 30 s, VI 60 s)" + _FH, "FT 30 s")
+    )
+    def test_counts_of_other_schedules_do_not_depend_on_the_tick(self, source):
+        results = {
+            tick: simulate(source, exit_time=600, seed=0, tick_seconds=tick)
+            for tick in (0.01, 0.1, 1.0)
+        }
+        responses = {t: r.responses_per_operandum for t, r in results.items()}
+        reinforcers = {t: r.reinforcers_per_operandum for t, r in results.items()}
+        assert len({tuple(v) for v in responses.values()}) == 1, responses
+        assert len({tuple(v) for v in reinforcers.values()}) == 1, reinforcers
+
+    @pytest.mark.parametrize("tick", (0.01, 0.1, 0.5, 0.7, 1.0))
+    def test_fixed_time_is_at_most_one_tick_late_per_interval(self, tick):
+        # With no responses, only the tick can notice that an FT interval has elapsed.
+        def run(t: float) -> float:
+            return simulate(
+                "FT 5s", exit_reinforcers=10, seed=0, virtual_rate_hz=0.0001, tick_seconds=t
+            ).session_seconds
+
+        late = run(tick) - run(0.001)
+        assert -1e-6 <= late <= 10 * tick + 1e-6
+
 
 _SEEDED_VI = 'VI 30 s @algorithm("fleshler-hoffman", seed=1)'
 

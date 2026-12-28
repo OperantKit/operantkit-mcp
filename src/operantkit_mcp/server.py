@@ -48,6 +48,10 @@ def simulate(
     When output_path is given, an OKL v1 event log is written there. If that
     file already has content, nothing is run and ok=false comes back with
     `error` (type, message); pass overwrite=true to replace the file.
+    Responses are stamped at the subjects' own times. Events that depend only
+    on time (FT, VT, DRO, limited holds) are checked every 0.01 s, so each such
+    interval can end up to 0.01 s late. A time-limited session stops exactly at
+    exit_time; a reinforcer still running then is cut off.
     """
     return _simulate(
         source,
