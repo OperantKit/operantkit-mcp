@@ -127,3 +127,32 @@ def test_probability_discounting_over_stdio(tmp_path):
     assert fit.structured_content["h"] == pytest.approx(1.0, abs=1e-6)
     assert error.is_error
     assert "line 2: probability '90'" in error.content[0].text
+
+
+def test_unparseable_input_over_stdio_is_error_data_not_a_crash():
+    # Inputs for which older contingency-dsl raises RecursionError /
+    # OverflowError instead of DslError.
+    deep = "(" * 500 + "FR 5" + ")" * 500
+    huge = "FR " + "9" * 400
+
+    async def go(session):
+        return (
+            await session.call_tool("check_dsl", {"source": deep}),
+            await session.call_tool("check_dsl", {"source": huge}),
+            await session.call_tool("simulate", {"source": deep, "exit_reinforcers": 1}),
+            await session.call_tool("check_dsl", {"source": "FR 5"}),
+        )
+
+    deep_r, huge_r, sim, after = anyio.run(_with_session, go)
+    for r in (deep_r, huge_r):
+        assert not r.is_error
+        assert r.structured_content["ok"] is False
+        assert r.structured_content["error"]["type"] in {
+            "RecursionError",
+            "OverflowError",
+            "ParseError",
+            "SemanticError",
+        }
+        assert r.structured_content["error"]["message"]
+    assert sim.is_error
+    assert after.structured_content["canonical"] == "FR5"

@@ -4,12 +4,20 @@ from __future__ import annotations
 
 import pytest
 
-from operantkit_mcp.dsl_tools import check_dsl, dsl_to_method, method_to_dsl
+from operantkit_mcp.dsl_tools import MAX_SOURCE_CHARS, check_dsl, dsl_to_method, method_to_dsl
 from operantkit_mcp.simulate import simulate
 
 pytestmark = pytest.mark.unit
 
 CONC = "Conc(VI30s, VI60s, COD=2s)"
+# Inputs that make the dsl-py parser or printer raise something other than
+# DslError (RecursionError / OverflowError / ValueError in older versions).
+DEEP = "(" * 500 + "FR 5" + ")" * 500
+HUGE_NUMBER = "FR " + "9" * 400
+BAD_NUMBER = "FR 1.2.3"
+TOO_LONG = "FR 5" + " " * MAX_SOURCE_CHARS
+NON_DSL_ERROR_INPUTS = [DEEP, HUGE_NUMBER, BAD_NUMBER, TOO_LONG]
+NON_DSL_ERROR_IDS = ["deep", "huge-number", "bad-number", "too-long"]
 CONC_PROCEDURE = (
     "Responses were reinforced under a concurrent VI 30-s VI 60-s schedule. "
     "A 2-s changeover delay was in effect."
@@ -33,6 +41,31 @@ class TestCheckDsl:
         assert r.canonical is None
         assert r.error.type == "ParseError"
         assert "line 1, col 5" in r.error.message
+
+    @pytest.mark.parametrize(
+        ("source", "error_type", "words"),
+        [
+            (DEEP, "RecursionError", "nested too deeply"),
+            (HUGE_NUMBER, "OverflowError", "too large"),
+            (BAD_NUMBER, "ValueError", "1.2.3"),
+            (TOO_LONG, "ValueError", str(MAX_SOURCE_CHARS)),
+        ],
+        ids=NON_DSL_ERROR_IDS,
+    )
+    def test_non_dsl_error_is_data_not_exception(self, source, error_type, words):
+        # A dsl-py that already rejects these with ParseError / SemanticError
+        # is fine too; what matters is that the tool returns data.
+        r = check_dsl(source)
+        assert r.ok is False
+        assert r.canonical is None
+        assert r.ast is None
+        assert r.error.type in {error_type, "ParseError", "SemanticError"}
+        if r.error.type == error_type:
+            assert words in r.error.message, r.error
+
+    def test_input_at_the_length_limit_is_accepted(self):
+        source = "FR 5" + " " * (MAX_SOURCE_CHARS - 4)
+        assert check_dsl(source).ok is True
 
 
 class TestSimulate:
@@ -93,6 +126,12 @@ class TestSimulate:
         with pytest.raises(ValueError, match="ParseError"):
             simulate("FR5 FR", exit_reinforcers=1)
 
+    @pytest.mark.parametrize("source", NON_DSL_ERROR_INPUTS, ids=NON_DSL_ERROR_IDS)
+    def test_non_dsl_error_is_value_error(self, source):
+        with pytest.raises(ValueError, match=r"^\w+Error: ") as info:
+            simulate(source, exit_reinforcers=1)
+        assert type(info.value) is ValueError
+
 
 class TestDslToMethod:
     def test_jeab_procedure_text(self):
@@ -109,6 +148,12 @@ class TestDslToMethod:
         with pytest.raises(ValueError):
             dsl_to_method("FR5 FR")
 
+    @pytest.mark.parametrize("source", NON_DSL_ERROR_INPUTS, ids=NON_DSL_ERROR_IDS)
+    def test_non_dsl_error_is_value_error(self, source):
+        with pytest.raises(ValueError, match=r"^\w+Error: ") as info:
+            dsl_to_method(source)
+        assert type(info.value) is ValueError
+
 
 class TestMethodToDsl:
     def test_round_trip_from_dsl_to_method(self):
@@ -118,6 +163,15 @@ class TestMethodToDsl:
         assert r.schedules[0].source_text == "concurrent VI 30-s VI 60-s schedule"
         assert [(p.name, p.value, p.unit) for p in r.params] == [("COD", 2.0, "s")]
         assert check_dsl(r.dsl).ok
+
+    def test_unprintable_number_gives_none_not_exception(self):
+        r = method_to_dsl("Responses were reinforced under an FR " + "9" * 400 + " schedule.")
+        assert r.dsl is None or check_dsl(r.dsl).ok
+        assert all(s.dsl is None or check_dsl(s.dsl).ok for s in r.schedules)
+
+    def test_too_long_text_is_value_error(self):
+        with pytest.raises(ValueError, match=str(MAX_SOURCE_CHARS)):
+            method_to_dsl("x" * (MAX_SOURCE_CHARS + 1))
 
     def test_no_schedule_gives_none(self):
         r = method_to_dsl("Subjects were four pigeons.")

@@ -15,7 +15,6 @@ from pathlib import Path
 from contingency.bridge import from_dsl
 from contingency.errors import ScheduleConfigError
 from contingency.schedules.concurrent import Concurrent
-from contingency_dsl import DslError
 from experiment_core import ReinforcementCountExit, TimeLimitExit
 from experiment_core.events import ReinforcerStartEvent, ResponseEvent, SessionEvent
 from experiment_io import drive
@@ -29,7 +28,7 @@ from experiment_io.hw.backends.virtual import (
 from session_recorder import OklSink
 from session_runner import SessionConfig, SessionRunner, tee
 
-from .dsl_tools import DslErrorInfo, parse_source
+from .dsl_tools import DslErrorInfo, guarded, parse_source
 
 _EVENT_NAMES = {
     "ResponseEvent": "response",
@@ -195,10 +194,9 @@ def simulate(
         raise ValueError("virtual_rate_hz must be > 0")
     if tick_seconds <= 0:
         raise ValueError("tick_seconds must be > 0")
-    try:
-        schedule = from_dsl(parse_source(source))
-    except (DslError, ScheduleConfigError) as exc:
-        raise ValueError(f"{type(exc).__name__}: {exc}") from exc
+    schedule = guarded(source, lambda text: from_dsl(parse_source(text)), ScheduleConfigError)
+    if isinstance(schedule, DslErrorInfo):
+        raise ValueError(f"{schedule.type}: {schedule.message}")
     exit_condition = _build_exit(exit_reinforcers, exit_time)
     if output_path is not None:
         existing = Path(output_path)
