@@ -1,4 +1,4 @@
-"""The README examples run as written and give the numbers the README shows."""
+"""The documented examples run as written and give the numbers the README and docs show."""
 
 from __future__ import annotations
 
@@ -15,8 +15,13 @@ pytestmark = pytest.mark.integration
 
 ROOT = Path(__file__).resolve().parent.parent
 READMES = [ROOT / "README.md", ROOT / "README.ja.md"]
+PAGES = [ROOT / "docs/en/tools.md", ROOT / "docs/ja/tools.md"]
 
-SOURCE = 'Conc(VI30s, VI60s, COD=2s) @algorithm("fleshler-hoffman", seed=1)'
+
+def _id(path: Path) -> str:
+    return str(path.relative_to(ROOT))
+
+SOURCE = 'Conc(VI 30-s, VI 60-s, COD=2-s) @algorithm("fleshler-hoffman", seed=1)'
 SIMULATE_CALL = f"simulate('{SOURCE}', exit_time=1800, output_path=\"conc.okl\")"
 ANALYZE_CALL = 'analyze_okl("conc.okl", analyses=["matching"])'
 
@@ -50,9 +55,9 @@ def measured(tmp_path_factory):
     return _run(tmp, "first.okl"), _run(tmp, "second.okl")
 
 
-@pytest.mark.parametrize("readme", READMES, ids=lambda p: p.name)
-def test_example_calls_appear_verbatim(readme):
-    text = _text(readme)
+@pytest.mark.parametrize("page", PAGES, ids=_id)
+def test_example_calls_appear_verbatim(page):
+    text = _text(page)
     assert f"`{SIMULATE_CALL}`" in text
     assert f"`{ANALYZE_CALL}`" in text
 
@@ -67,31 +72,44 @@ def test_example_is_reproducible(measured):
 
 
 @pytest.mark.parametrize(
-    ("readme", "sim_pattern", "match_pattern"),
-    [(READMES[0], EN_SIMULATE, EN_MATCHING), (READMES[1], JA_SIMULATE, JA_MATCHING)],
-    ids=["README.md", "README.ja.md"],
+    ("path", "pattern"),
+    [
+        (READMES[0], EN_SIMULATE),
+        (READMES[1], JA_SIMULATE),
+        (PAGES[0], EN_SIMULATE),
+        (PAGES[1], JA_SIMULATE),
+    ],
+    ids=lambda v: _id(v) if isinstance(v, Path) else "",
 )
-def test_example_numbers_match_readme(measured, readme, sim_pattern, match_pattern):
-    (result, matching, _), _ = measured
-    text = _text(readme)
-    sim = sim_pattern.search(text)
-    assert sim is not None, "simulate row not found"
-    assert _ints(sim) == result.responses_per_operandum + result.reinforcers_per_operandum
-    found = match_pattern.search(text)
+def test_simulated_counts_match(measured, path, pattern):
+    (result, _, _), _ = measured
+    found = pattern.search(_text(path))
+    assert found is not None, "simulate row not found"
+    assert _ints(found) == result.responses_per_operandum + result.reinforcers_per_operandum
+
+
+@pytest.mark.parametrize(
+    ("page", "pattern"),
+    [(PAGES[0], EN_MATCHING), (PAGES[1], JA_MATCHING)],
+    ids=["en", "ja"],
+)
+def test_matching_numbers_match(measured, page, pattern):
+    (_, matching, _), _ = measured
+    found = pattern.search(_text(page))
     assert found is not None, "analyze_okl row not found"
     shown = [float(g) for g in found.groups()]
     actual = [matching.reinforcer_proportion, matching.response_proportion, matching.sensitivity]
     assert shown == [round(v, 3) for v in actual]
 
 
-@pytest.mark.parametrize("readme", READMES, ids=lambda p: p.name)
-def test_algorithm_annotation_in_limitations_is_accepted(readme, tmp_path):
+@pytest.mark.parametrize("path", [*READMES, *PAGES], ids=_id)
+def test_algorithm_annotation_in_limitations_is_accepted(path, tmp_path):
     snippets = [
         s
-        for s in re.findall(r"`([^`]*@algorithm\([^`]*\))`", _text(readme))
+        for s in re.findall(r"`([^`]*@algorithm\([^`]*\))`", _text(path))
         if "simulate(" not in s
     ]
-    assert snippets, "no @algorithm example in README"
+    assert snippets, "no @algorithm example"
     for snippet in snippets:
         source = snippet if snippet.lstrip().startswith(("Conc", "VI", "FR")) else f"VI30s {snippet}"
         checked = check_dsl(source)
