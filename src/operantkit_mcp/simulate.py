@@ -1,6 +1,6 @@
 """Virtual-subject simulation of a contingency-dsl schedule.
 
-Assembles the same pipeline as the ``operant run`` command
+Assembles the same pipeline as the ``operantkit-py run`` command
 (DSL -> runtime schedule -> SessionRunner -> experiment_io.drive against
 Poisson virtual subjects) without importing that command-line package.
 """

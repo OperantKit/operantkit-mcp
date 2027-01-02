@@ -1,7 +1,7 @@
 """Fixed input/output tests for summarize_okl and analyze_okl.
 
-The fixtures were written by ``operant run --schedule "FI30s"
---exit-reinforcers 5 --seed 0`` and ``operant run --schedule
+The fixtures were written by ``operantkit-py run --schedule "FI30s"
+--exit-reinforcers 5 --seed 0`` and ``operantkit-py run --schedule
 "Conc(VI30s, VI60s)" --exit-reinforcers 20 --seed 0``.
 """
 
