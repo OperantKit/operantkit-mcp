@@ -7,6 +7,7 @@ The fixtures were written by ``operantkit-py run --schedule "FI30s"
 
 from __future__ import annotations
 
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
@@ -66,6 +67,22 @@ class TestSummarizeOkl:
         s = summarize_okl(str(out))
         assert s.dsl == "FR3"
         assert s.counts["response"] == 6
+
+    def test_what_made_the_log(self, tmp_path):
+        out = tmp_path / "vi.txt"
+        simulate("VI 10-s", exit_reinforcers=5, seed=3, output_path=str(out))
+        s = summarize_okl(str(out))
+        assert s.versions["operantkit-session-recorder"] == version("operantkit-session-recorder")
+        assert s.seed == 3
+        again = tmp_path / "again.txt"
+        source = f'VI 10-s @algorithm("fleshler-hoffman", seed={s.schedule_seed})'
+        simulate(source, exit_reinforcers=5, seed=3, output_path=str(again))
+        bodies = [p.read_text().split("# ---\n")[1] for p in (out, again)]
+        assert bodies[0] == bodies[1]
+
+    def test_a_log_that_does_not_say_what_made_it(self):
+        s = summarize_okl(FI)
+        assert (s.versions, s.seed, s.schedule_seed) == ({}, None, None)
 
     def test_missing_file_is_value_error(self, tmp_path):
         with pytest.raises(ValueError, match="not found"):

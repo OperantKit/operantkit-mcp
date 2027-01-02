@@ -39,6 +39,7 @@ from session_recorder import (
     SessionLog,
     phase_sections,
     read_log,
+    read_provenance,
     schedule_sections,
 )
 
@@ -90,11 +91,19 @@ class OklSummary:
     ``session_seconds``, ``counts`` and ``operanda`` cover the time a schedule
     was in effect, or the whole log if it has no ``state_change`` line.
     ``log_seconds`` runs from the session start in the header to the last line.
+
+    ``versions`` are those of the software that wrote the log, by package;
+    ``seed`` is that of the virtual subject and ``schedule_seed`` the one for
+    the values that ``dsl`` gives no seed for. They are empty or None when the
+    header does not have them.
     """
 
     path: str
     session_name: str
     dsl: str | None
+    versions: dict[str, str]
+    seed: int | None
+    schedule_seed: int | None
     clock_type: str
     session_seconds: float
     log_seconds: float
@@ -237,11 +246,15 @@ def summarize_okl(path: str) -> OklSummary:
     meta = log.meta
     sections = schedule_sections(log)
     last_time = _last_time(log)
+    origin = read_provenance(meta.metadata)
     dsl = meta.metadata.get("dsl") or meta.metadata.get("schedule.spec_dsl")
     return OklSummary(
         path=str(Path(path).resolve()),
         session_name=meta.session_name,
         dsl=str(dsl) if dsl is not None else None,
+        versions=dict(origin.versions),
+        seed=origin.seed,
+        schedule_seed=origin.schedule_seed,
         clock_type=meta.clock_type,
         session_seconds=_session_seconds(log, sections),
         log_seconds=float(last_time - meta.timestamp),

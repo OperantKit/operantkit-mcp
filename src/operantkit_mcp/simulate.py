@@ -7,12 +7,13 @@ Poisson virtual subjects) without importing that command-line package.
 
 from __future__ import annotations
 
+import secrets
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from contingency.bridge import from_dsl
+from contingency.bridge import draws_without_seed, from_dsl
 from contingency.errors import ScheduleConfigError
 from contingency.schedules.concurrent import Concurrent
 from experiment_core import ReinforcementCountExit, TimeLimitExit
@@ -25,7 +26,7 @@ from experiment_io.hw.backends.virtual import (
     RecordingReinforcer,
     VirtualSubject,
 )
-from session_recorder import OklSink
+from session_recorder import OklSink, installed_versions, provenance
 from session_runner import SessionConfig, SessionRunner, tee
 
 from .dsl_tools import DslErrorInfo, guarded, parse_source
@@ -206,6 +207,12 @@ def _build_operanda(
     return responder.operanda(1)
 
 
+def _build_schedule(program, seed: int) -> tuple:
+    """Return the schedule, and ``seed`` if values of ``program`` were drawn with it."""
+    drawn = draws_without_seed(program)
+    return from_dsl(program, default_seed=seed), seed if drawn else None
+
+
 def _default_max_steps(exit_time: float | None, tick_seconds: float) -> int:
     """Enough loop steps for every tick of a timed session plus its responses."""
     if exit_time is not None:
@@ -254,9 +261,15 @@ def simulate(
         raise ValueError("virtual_rate_hz must be > 0")
     if tick_seconds <= 0:
         raise ValueError("tick_seconds must be > 0")
-    schedule = guarded(source, lambda text: from_dsl(parse_source(text)), ScheduleConfigError)
-    if isinstance(schedule, DslErrorInfo):
-        raise ValueError(f"{schedule.type}: {schedule.message}")
+    drawn = secrets.randbits(32)
+    built = guarded(
+        source,
+        lambda text: _build_schedule(parse_source(text), drawn),
+        ScheduleConfigError,
+    )
+    if isinstance(built, DslErrorInfo):
+        raise ValueError(f"{built.type}: {built.message}")
+    schedule, schedule_seed = built
     exit_condition = _build_exit(exit_reinforcers, exit_time)
     if output_path is not None:
         existing = Path(output_path)
@@ -285,7 +298,12 @@ def simulate(
             session_name="operantkit-mcp",
             clock_type=ManualClock.__name__,
             session_start=0.0,
-            metadata={"dsl": source},
+            metadata={
+                "dsl": source,
+                **provenance(
+                    installed_versions("operantkit-mcp"), seed=seed, schedule_seed=schedule_seed
+                ),
+            },
         )
         sinks.append(okl)
         okl_path = str(Path(output_path).resolve())

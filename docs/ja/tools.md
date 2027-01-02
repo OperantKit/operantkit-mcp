@@ -10,7 +10,7 @@
 | `simulate` | `source`、`exit_reinforcers` / `exit_time` (秒) のどちらか一方、`virtual_rate_hz` (1.0)、`seed` (0)、`reinforcer_duration` (0.5)、`output_path`、`overwrite` (false) | `session_seconds`、イベント種ごとの `counts`、`responses_per_operandum`、`reinforcers_per_operandum`、毎分の反応率と強化率、`okl_path`。`output_path` のファイルに既に中身があるときは実行せず、`ok` が false で `error` (`type`・`message`) を返す。置き換えるときは `overwrite=true` |
 | `dsl_to_method` | `source`、`style` (`jeab` 英語 / `jaba` 日本語) | `subjects`、`apparatus`、`procedure`、`references`、`markdown` |
 | `method_to_dsl` | `text` (方法セクションの文章) | `dsl`、`schedules` (`confidence` と `source_text` 付き)、`params`、`unrecognized_fragments` |
-| `summarize_okl` | `path` (OKL ログ) | `session_name`、`dsl` (ヘッダから)、`clock_type`。スケジュールが効いている時間についての `session_seconds`、イベント種ごとの `counts`、`operanda` (オペランダムごとの反応数と強化子数)。`log_seconds` (ログ全体の長さ)。`phases` (フェイズごとの `seconds`・`responses`・`reinforcers`・`ended_by`・`has_schedule`)、`phase_markers`、`notes` |
+| `summarize_okl` | `path` (OKL ログ) | `session_name`、`dsl`、`versions` (ログを書いたソフトの版)、`seed`、`schedule_seed` (ヘッダから。無ければ空か `null`)、`clock_type`。スケジュールが効いている時間についての `session_seconds`、イベント種ごとの `counts`、`operanda` (オペランダムごとの反応数と強化子数)。`log_seconds` (ログ全体の長さ)。`phases` (フェイズごとの `seconds`・`responses`・`reinforcers`・`ended_by`・`has_schedule`)、`phase_markers`、`notes` |
 | `analyze_okl` | `path`、`analyses` (`prps` / `irt` / `bouts` / `matching` の任意の組み合わせ。既定はすべて)、`png_path`、`phase` (フェイズのラベル)、`whole_log` (false) | `prps` と `prp_values`、`irt`、`bouts`、`matching`、`png_path` (累積記録)、`notes` |
 | `fit_probability_discounting` | `path` (`probability` と `value` の列を持つ CSV。確率は 0 と 1 の間の割合)、`amount` | Rachlin・Raineri・Cross (1991) の確率割引の双曲線の `h`・`r_squared`・`n` |
 
