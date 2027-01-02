@@ -12,7 +12,8 @@ permissions:
 env:
   # OperantKit packages this repo depends on, in dependency order (leaves
   # first), installed from GitHub until they are published on PyPI.
-  OPERANTKIT_SIBLINGS: "contingency-dsl-py contingency-py session-recorder experiment-core session-runner session-analyzer experiment-io contingency-dsl2procedure contingency-procedure2dsl"
+  # session-recorder is not among them: pip takes its wheel from PyPI.
+  OPERANTKIT_SIBLINGS: "contingency-dsl-py contingency-py experiment-core session-runner session-analyzer experiment-io contingency-dsl2procedure contingency-procedure2dsl"
   # Branch, tag or SHA to take the siblings from.
   OPERANTKIT_SIBLING_REF: main
   # hatch-vcs derives 0.1.1.devN from the v0.1.0 tag, which does not satisfy
@@ -20,7 +21,7 @@ env:
   OPERANTKIT_SIBLING_VERSION: "0.1.1"
   # Siblings built under another version instead (name=version): their own
   # release line, or the minimum that pyproject.toml asks for.
-  OPERANTKIT_SIBLING_VERSION_OVERRIDES: "experiment-core=0.2.3 session-recorder=0.2.7 session-analyzer=0.1.7 contingency-py=0.1.13 contingency-dsl2procedure=0.1.3 contingency-procedure2dsl=0.1.3"
+  OPERANTKIT_SIBLING_VERSION_OVERRIDES: "experiment-core=0.2.3 session-analyzer=0.1.7 contingency-py=0.1.13 contingency-dsl2procedure=0.1.3 contingency-procedure2dsl=0.1.3"
   # Repos the tests read from the parent directory (cloned, not installed).
   OPERANTKIT_NEIGHBORS: ""
 
